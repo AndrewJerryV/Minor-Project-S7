@@ -1,0 +1,25 @@
+{
+  "classes": [
+    "stapler",
+    "pen",
+    "water_bottle",
+    "computer_mouse",
+    "scissors",
+    "cell_phone"
+  ],
+  "model_type": "frozen_clip_linear_probe",
+  "clip_model": "ViT-B/32",
+  "localizer": "yolov8x-worldv2.pt",
+  "depth_model": "Depth Anything V2 Small",
+  "features": {
+    "rgb_only": 1024,
+    "rgb_depth": 1536
+  },
+  "selected_C": {
+    "rgb_only": 0.1,
+    "rgb_depth": 0.1
+  },
+  "zero_shot_depth_weight": 0.0,
+  "prediction_policy": "route each image to the linear probe or zero-shot prior with higher top probability",
+  "selection": "regularization and zero-shot depth weight selected on validation only; final probes refit on train+validation"
+}

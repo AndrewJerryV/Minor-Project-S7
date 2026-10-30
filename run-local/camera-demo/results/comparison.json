@@ -1,0 +1,11 @@
+{
+  "rgb_only_accuracy": 0.5,
+  "rgb_depth_accuracy": 0.3333333333333333,
+  "accuracy_delta": -0.16666666666666669,
+  "rgb_only_macro_f1": 0.4615079365079365,
+  "rgb_depth_macro_f1": 0.30357142857142855,
+  "paired_both_correct": 4,
+  "paired_depth_only_correct": 2,
+  "paired_rgb_only_correct": 5,
+  "paired_both_wrong": 7
+}

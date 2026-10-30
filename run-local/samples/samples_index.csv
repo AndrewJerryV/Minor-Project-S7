@@ -1,0 +1,57 @@
+exp,rgb,category,true,pred,correct,case
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,garlic,False,"E1 wrong, E4 right"
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,cap,False,"E1 wrong, E4 right"
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,notebook,False,both wrong
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,ball,True,"E1 right, E4 wrong"
+E1_rgb-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,binder,True,"E1 right, E4 wrong"
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,garlic,False,"E1 wrong, E4 right"
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,notebook,False,"E1 wrong, E4 right"
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,food_bag,False,both wrong
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,ball,True,"E1 right, E4 wrong"
+E2_pseudo-only,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,notebook,False,"E1 right, E4 wrong"
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,garlic,False,"E1 wrong, E4 right"
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,notebook,False,"E1 wrong, E4 right"
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,cap,False,both wrong
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,ball,True,"E1 right, E4 wrong"
+E3_concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,binder,True,"E1 right, E4 wrong"
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,ball,True,"E1 wrong, E4 right"
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,binder,True,"E1 wrong, E4 right"
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,cap,False,both wrong
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,garlic,False,"E1 right, E4 wrong"
+E4_scalar-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,food_bag,False,"E1 right, E4 wrong"
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,ball,True,"E1 wrong, E4 right"
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,notebook,False,"E1 wrong, E4 right"
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,cap,False,both wrong
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,ball,True,"E1 right, E4 wrong"
+E5_channel-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,binder,True,"E1 right, E4 wrong"
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,garlic,False,"E1 wrong, E4 right"
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,notebook,False,"E1 wrong, E4 right"
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,binder,True,both wrong
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,ball,True,"E1 right, E4 wrong"
+E6_sensor-concat,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,binder,True,"E1 right, E4 wrong"
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_106_crop.png,ball,ball,garlic,False,"E1 wrong, E4 right"
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_101_crop.png,binder,binder,keyboard,False,"E1 wrong, E4 right"
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\apple\apple_3\apple_3_1_101_crop.png,apple,apple,apple,True,both right
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_2_116_crop.png,ball,ball,ball,True,both right
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_101_crop.png,ball,ball,garlic,False,both wrong
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_136_crop.png,binder,binder,notebook,False,both wrong
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\ball\ball_1\ball_1_1_276_crop.png,ball,ball,garlic,False,"E1 right, E4 wrong"
+E7_sensor-gate,C:\Users\Andrew\Desktop\Minor Project\Depth-Anything-V2\run-local\data\rgbd-dataset_eval\binder\binder_3\binder_3_1_166_crop.png,binder,binder,binder,True,"E1 right, E4 wrong"

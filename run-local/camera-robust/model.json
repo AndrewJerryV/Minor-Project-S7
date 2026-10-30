@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "stapler",
+    "pen",
+    "water_bottle",
+    "computer_mouse",
+    "scissors",
+    "cell_phone"
+  ],
+  "clip_model": "ViT-B/32",
+  "localizer": "yolov8x-worldv2.pt",
+  "depth_model": "Depth Anything V2 Small",
+  "depth_weight": 0.5,
+  "selection": "depth weight selected on validation only"
+}

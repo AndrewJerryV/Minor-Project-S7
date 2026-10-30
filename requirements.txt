@@ -1,5 +1,15 @@
-torch
-torchvision
+# Core (install CUDA build of torch/torchvision for RTX 3050, e.g. pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130)
+torch>=2.0
+torchvision>=0.15
 opencv-python
+numpy
+pandas
+pillow
 matplotlib
+seaborn
+scikit-learn
+scipy
+tqdm
 huggingface_hub
+Flask>=3.0
+# The demo also uses the separately installed ultralytics and OpenAI CLIP packages.

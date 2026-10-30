@@ -1,0 +1,13 @@
+model,true_label,n,accuracy
+rgb_depth,cell_phone,3,0.0
+rgb_depth,computer_mouse,3,0.0
+rgb_depth,pen,3,0.3333333333333333
+rgb_depth,scissors,3,0.6666666666666666
+rgb_depth,stapler,3,0.6666666666666666
+rgb_depth,water_bottle,3,0.3333333333333333
+rgb_only,cell_phone,3,0.3333333333333333
+rgb_only,computer_mouse,3,0.3333333333333333
+rgb_only,pen,3,0.3333333333333333
+rgb_only,scissors,3,1.0
+rgb_only,stapler,3,1.0
+rgb_only,water_bottle,3,0.0

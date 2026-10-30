@@ -1,0 +1,521 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{stfloats}
+\usepackage{float} % [H] pins a figure/table exactly between text
+% ---- float placement tuning: keep figures near their text ----
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{totalnumber}{5}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+% ---- airier tables: more vertical gap between rows ----
+\renewcommand{\arraystretch}{1.35}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+% Allow an explicit line break inside \author for a clean N-per-row grid.
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+
+\title{Depth-Assisted Image Classification Using Monocular Depth Estimation
+}
+
+% Authors: RIT Kottayam team (mentor first, then students alphabetically).
+\author{
+\IEEEauthorblockN{Rajeev Rajan}
+\IEEEauthorblockA{\textit{Dept. of Electronics and Communication Engineering} \\
+\textit{Rajiv Gandhi Institute of Technology, Kottayam} \\
+Kottayam, Kerala, India \\
+rajeev@cet.ac.in}
+\and
+\IEEEauthorblockN{Andrew Jerry V}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
+\textit{Rajiv Gandhi Institute of Technology, Kottayam} \\
+Kottayam, Kerala, India \\
+vayalilandrew@gmail.com}
+\linebreakand % two authors per row: each block gets half the text width
+\IEEEauthorblockN{Gauri Lakshmi}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
+\textit{Rajiv Gandhi Institute of Technology, Kottayam} \\
+Kottayam, Kerala, India \\
+gauriilakshmii@gmail.com}
+\and
+\IEEEauthorblockN{Irin Dominic}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
+\textit{Rajiv Gandhi Institute of Technology, Kottayam} \\
+Kottayam, Kerala, India \\
+irindominic987@gmail.com}
+\linebreakand % two authors per row: each block gets half the text width
+\IEEEauthorblockN{Roshny Johnson}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
+\textit{Rajiv Gandhi Institute of Technology, Kottayam} \\
+Kottayam, Kerala, India \\
+roshnyjn05@gmail.com}
+\and
+\IEEEauthorblockN{Felvin Joseph AF}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
+\textit{Rajiv Gandhi Institute of Technology, Kottayam} \\
+Kottayam, Kerala, India \\
+josephfelvin9@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+RGB-only classifiers miss geometric shape cues, while depth sensors are
+costly and not always available. This paper asks whether monocular
+pseudo-depth predicted from an ordinary RGB image supplies complementary
+geometric information for single-label object classification. Using the
+Washington RGB-D object dataset (300 instances, 51 categories) with
+official instance-disjoint trial splits, we generate offline pseudo-depth
+with a frozen Depth Anything V2-Small model and compare RGB-only,
+pseudo-depth-only, concatenated and adaptive gated fusion of two
+ImageNet-pretrained ResNet-18 branches. Over E1--E7 ablations with three
+random seeds, scalar gated fusion reaches $0.788$ test macro-F1 against
+$0.713$ for RGB-only (paired gain $+0.060$, $p=0.019$ for the channel-gated
+variant), fully recovering the sensor-depth reference ($0.783$), and
+degrades far more gracefully under RGB noise ($-0.25$ vs $-0.52$). The
+learned gate does not track measured depth quality (Spearman
+$\rho\approx-0.2$), so it is reported as an adaptive fusion weight rather
+than a reliability score.
+\end{abstract}
+
+\begin{IEEEkeywords}
+RGB-D object recognition, monocular depth estimation, multimodal fusion,
+gated fusion, ResNet
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+Single-label image classifiers built on RGB appearance confuse objects
+that look alike under a new viewpoint or poor illumination, because colour
+and texture underdetermine 3D shape. Measured depth resolves much of this
+ambiguity, but depth sensors raise cost, fail outdoors and on specular
+surfaces, and most images in the wild are RGB-only. Monocular depth
+estimators such as Depth Anything V2~\cite{yang2024depth} predict geometry
+from a single RGB frame for free; the open question (project objective) is
+whether that \emph{predicted} geometry carries complementary information
+beyond appearance for recognizing object categories, and whether a learned
+fusion can exploit it without a sensor at test time.
+
+The Washington RGB-D object dataset~\cite{lai2011large} is ideal for this
+study: 300 physically distinct household objects in 51 categories,
+captured on a turntable from multiple viewpoints with synchronized and
+aligned $640\times480$ RGB and depth frames, plus an official evaluation
+set with category-recognition train/test splits. Crucially, sensor depth is
+available, so it serves both as a reference upper-bound experiment and as
+the yardstick for pseudo-depth quality analysis.
+
+A central methodological rule governs the whole project: never split
+individual video frames randomly into train and test. Adjacent frames of
+the same physical object are nearly identical, so frame-wise splitting
+leaks and inflates accuracy. We instead use the official
+category-recognition trial splits, which hold out whole object instances,
+and assert pairwise instance-disjointness in code (train $\cap$ test
+$=\emptyset$, val $\cap$ test $=\emptyset$, train $\cap$ val
+$=\emptyset$).
+
+We investigate five research questions. RQ1: does pseudo-depth contain
+category information beyond RGB? RQ2: does adaptive gated fusion beat
+simple concatenation? RQ3: how close is pseudo-depth to sensor-depth
+benefit? RQ4: does depth assistance improve robustness to degraded RGB?
+RQ5: does the learned gate behave like measured depth quality?
+
+Our contributions are: (i) a reproducible staged pipeline (public
+Washington data, frozen offline pseudo-depth, fixed splits, three seeds,
+resume-safe single-GPU runner); (ii) a full E1--E7 ablation with paired
+statistical comparison of the proposed channel-gated variant against
+RGB-only; (iii) a scale-aware pseudo-depth quality study tied to gate
+behaviour; and (iv) all negative results reported, notably where naive
+fusion wins on a single seed and where the gate fails the reliability
+interpretation. The rest of the paper is organized as follows. Section~II
+details the method (workflow Steps~1--7, architecture, gate formulation,
+ablation plan). Section~III defines the training protocol, metrics and
+main results. Section~IV analyses per-class behaviour, depth quality, gate
+reliability and robustness, and closes with limitations.
+
+\section{Proposed Method}
+\label{sec:method}
+
+\subsection{Dataset and instance-disjoint splits}
+We use the RGB-D eval set: $41{,}877$ cropped RGB frames with
+synchronized sensor depth and masks. The manifest keeps only triplets
+whose sensor depth exists. Category names are single-label targets,
+resized to $224\times224$ for ResNet-18~\cite{he2016deep}. Training-only
+augmentation is random horizontal flip plus colour jitter
+(brightness/contrast/saturation $0.2$, hue $0.05$); validation and test
+use deterministic resize, tensor conversion and ImageNet normalization.
+Following the official protocol, trial~1 holds out 51 whole object
+instances for test (7,033 images); the remaining instances form train
+(27,834 images, 198 instances) and validation (7,010 images, 51
+instances, first non-test instance per category). Table~\ref{tab:splits}
+summarizes the split and Fig.~\ref{fig:montage} shows training samples;
+class imbalance (106--1912 train images per class) motivates macro-F1 as
+the primary metric.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth,height=3.2cm,keepaspectratio]{figs/fig_montage.png}
+\caption{Training samples (deterministic view). Depth is never augmented.}
+\label{fig:montage}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Trial-1 split (instance-disjoint, leakage-checked).}
+\label{tab:splits}
+\centering
+\begin{tabular}{lccc}
+\hline
+Split & Images & Instances & Share \\
+\hline
+Train & 27,834 & 198 & 66.5\% \\
+Validation & 7,010 & 51 & 16.7\% \\
+Test & 7,033 & 51 & 16.8\% \\
+Total & 41,877 & 300 & 100\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Overall workflow (Steps 1--7)}
+The runner implements the proposal workflow as resumable stages.
+Step~1 prepares RGB data as above. Step~2 generates pseudo-depth offline
+(Sec.~II-C). Step~3 extracts the 512-D RGB vector $\mathbf{f}_r$ from an
+ImageNet-pretrained ResNet-18 without its final layer, after global
+average pooling. Step~4 feeds the normalized, 3-channel replicated depth
+map through a second, separately-weighted ResNet-18 to obtain the 512-D
+depth vector $\mathbf{f}_d$. Step~5 concatenates the two vectors only for
+gate estimation ($\mathbf{g}=[\mathbf{f}_r;\mathbf{f}_d]\in\mathbb{R}^{1024}$)
+through a small MLP plus sigmoid; no $\alpha$ labels are used, the gate
+learns through classification loss. Step~6 fuses as
+$\mathbf{f}=\mathbf{f}_r+\alpha\mathbf{f}_d$ (scalar) or elementwise with a
+512-D gate. Step~7 classifies with a fresh fully connected layer ($C=51$
+outputs), softmax inference and cross-entropy training.
+
+\subsection{Offline pseudo-depth generation}
+Each RGB frame is passed once through a frozen Depth Anything V2-Small
+model (ViT-S encoder, 64 features, DPT head over $[48,96,192,384]$
+channels; no task fine-tuning) with a 336-pixel longer-side cap, fp16
+inference and per-image fallback to 280 pixels on out-of-memory. The raw
+prediction is min-max normalized to 16-bit PNG and stored under
+\texttt{pseudo-depth-vits/}, mirroring the RGB tree, so all 41,877 maps
+are skip-if-exists cached and classification runs never invoke the depth
+network. Pseudo-depth is a model prediction, not ground truth. At load
+time each map is normalized per image with sensor missing value $0$
+excluded as NaN, replicated to three channels for the ImageNet encoder,
+and never augmented, matching the proposal's depth handling exactly.
+
+\subsection{Dual-branch gated fusion and gate formulation}
+Fig.~\ref{fig:arch} shows the architecture. The RGB trunk and the depth
+trunk are independent \texttt{ResNet18\_Weights.IMAGENET1K\_V1} instances
+with all layers up to (excluding) the final FC kept as a stem, flattened
+after pooling to 512 dimensions. The scalar gate (E4) is
+\begin{equation}
+\mathbf{h}=\mathrm{ReLU}(\mathbf{W}_1\mathbf{g}+\mathbf{b}_1),\quad
+\alpha=\sigma(\mathbf{W}_2\mathbf{h}+b_2),\quad
+\mathbf{f}=\mathbf{f}_r+\alpha\mathbf{f}_d,
+\label{eq:scalar}
+\end{equation}
+with MLP $1024\to128\to1$. The channel-wise variant (E5, and E7 on
+sensor depth) outputs
+\begin{equation}
+\boldsymbol{\alpha}=\sigma(\mathbf{W}'_2\mathrm{ReLU}(\mathbf{W}'_1\mathbf{g}+\mathbf{b}'_1)+\mathbf{b}'_2)\in\mathbb{R}^{512},\quad
+\mathbf{f}=\mathbf{f}_r+\boldsymbol{\alpha}\odot\mathbf{f}_d,
+\label{eq:channel}
+\end{equation}
+with MLP $1024\to128\to512$, letting the network retain or suppress
+individual depth channels. Since $\sigma$ constrains $\alpha$ to
+$[0,1]$, small values suppress depth and large values admit it. The
+fused vector feeds a fresh 51-way fully connected layer (512 inputs;
+1024 for the E3/E6 concat baseline) with softmax inference and
+cross-entropy loss.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{figs/fig_arch.pdf}
+\caption{Dual-branch gated fusion. E1 uses the RGB branch only, E2 the
+depth branch only, E3/E6 concatenate instead of gating. Dashed path is
+sensor depth (E6/E7). The depth network itself is frozen; only encoders,
+gate and classifier train.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Ablation plan and qualitative samples}
+Table~\ref{tab:exps} lists the E1--E7 experiments. E6 mirrors E3 and E7
+mirrors E5 on sensor depth, so pseudo-vs-sensor comparisons are like with
+like. Per traceability, $\alpha$ is termed an adaptive depth-contribution
+(fusion) weight unless Sec.~\ref{sec:results} shows it rising with
+measured quality; test data is never used for tuning; negative results are
+reported. To make the design concrete, Fig.~\ref{fig:samples} shows the
+exact inputs each branch sees for eight fixed test images (RGB alongside
+the pseudo-depth map the model reads) with seed-0 predictions: two cases
+where gating flips the answer, two agreed-correct, two agreed-wrong, and
+two where gating loses. The full per-image ledger is in
+\texttt{samples\_index.csv} (56 rows $=$ 7 exps $\times$ 8 images).
+
+\begin{table}[!t]
+\caption{E1--E7 ablation plan.}
+\label{tab:exps}
+\centering
+\begin{tabular}{lll}
+\hline
+Exp & Input / fusion & Purpose \\
+\hline
+E1 & RGB only & Baseline \\
+E2 & Pseudo-depth only & Signal in depth? (RQ1) \\
+E3 & RGB+pseudo, concat & Naive fusion (RQ2) \\
+E4 & RGB+pseudo, scalar gate & Adaptive (RQ2) \\
+E5 & RGB+pseudo, channel gate & Proposed (RQ2) \\
+E6 & RGB+sensor, concat & Reference (RQ3) \\
+E7 & RGB+sensor, channel gate & Upper bound (RQ3) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth,height=4.8cm,keepaspectratio]{figs/fig_samples_E4.png}
+\caption{Qualitative inputs and seed-0 predictions for the best model
+(E4 scalar gate) on eight fixed test images: RGB (left half of each
+panel) with the pseudo-depth map actually fed to the network (right
+half). Titles give true $\to$ predicted with correctness; cases span
+depth-assisted fixes, agreements, honest failures and gating losses.}
+\label{fig:samples}
+\end{figure}
+
+\section{Performance Evaluation}
+\label{sec:eval}
+All runs use AdamW~\cite{loshchilov2019decoupled} (lr $3\times10^{-4}$,
+weight decay $10^{-4}$), batch $20$ with $4\times$ gradient accumulation
+(effective 80) and mixed-precision GradScaler on a single 6\,GB laptop
+GPU, $\le$10 epochs with early stopping on validation macro-F1 (patience
+3), identical augmentation, settings and seeds $\{0,1,2\}$ across
+experiments (21 runs total). Checkpoints keep \texttt{best.pt} by
+validation macro-F1 plus resume state; per-run cost goes to
+\texttt{run\_info.json} for the Params/Time column.
+
+Following the single-label multiclass protocol, every method shares one
+fixed test set and reports overall accuracy, macro precision, macro
+recall, macro-F1 (primary under imbalance), support-weighted F1, a
+true-normalized confusion matrix and per-class F1. With three seeds we
+report mean $\pm$ std plus 95\% $t$-based confidence intervals and
+seed-paired $t$-tests of each gated variant against the RGB-only
+baseline.
+
+Table~\ref{tab:main} reports test means $\pm$ std. Every fusion beats
+RGB-only; scalar-gated pseudo-depth (E4, $0.788$) matches sensor-depth
+concat (E6, $0.783$). Table~\ref{tab:paired} gives seed-paired
+comparisons against E1: the proposed E5 gains $+0.060$ (95\% CI
+$[+0.024,+0.097]$, paired-$t=7.21$, $p=0.019$, wins $3/3$); E4 gains
+$+0.075$ but just misses significance ($p=0.051$).
+
+\begin{table}[!t]
+\caption{Test results, mean$\pm$std over 3 seeds (P/R/F1/W-F1 are macro,
+macro, macro and support-weighted).}
+\label{tab:main}
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\hline
+ & Acc. & P & R & F1 & W-F1 \\
+\hline
+E1 & $.748\!\pm\!.021$ & $.764\!\pm\!.009$ & $.751\!\pm\!.020$ & $\mathbf{.713\!\pm\!.022}$ & $.712\!\pm\!.023$ \\
+E2 & $.769\!\pm\!.009$ & $.770\!\pm\!.013$ & $.762\!\pm\!.010$ & $\mathbf{.726\!\pm\!.010}$ & $.733\!\pm\!.010$ \\
+E3 & $.792\!\pm\!.022$ & $.806\!\pm\!.008$ & $.794\!\pm\!.020$ & $\mathbf{.759\!\pm\!.027}$ & $.759\!\pm\!.029$ \\
+E4 & $.815\!\pm\!.011$ & $.818\!\pm\!.018$ & $.815\!\pm\!.011$ & $\mathbf{.788\!\pm\!.010}$ & $.789\!\pm\!.011$ \\
+E5 & $.804\!\pm\!.004$ & $.813\!\pm\!.018$ & $.801\!\pm\!.007$ & $\mathbf{.773\!\pm\!.008}$ & $.776\!\pm\!.006$ \\
+E6 & $.817\!\pm\!.012$ & $.823\!\pm\!.014$ & $.817\!\pm\!.008$ & $\mathbf{.783\!\pm\!.007}$ & $.783\!\pm\!.010$ \\
+E7 & $.809\!\pm\!.016$ & $.810\!\pm\!.015$ & $.810\!\pm\!.017$ & $\mathbf{.774\!\pm\!.018}$ & $.774\!\pm\!.016$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Seed-paired macro-F1 gain vs E1 ($n=3$).}
+\label{tab:paired}
+\centering
+\begin{tabular}{lcccc}
+\hline
+Comparison & Mean $\Delta$ & 95\% CI & Wins & $p$ \\
+\hline
+E5 $-$ E1 & $+0.060$ & $[+0.024,+0.097]$ & 3/3 & 0.019 \\
+E4 $-$ E1 & $+0.075$ & $[-0.001,+0.152]$ & 3/3 & 0.051 \\
+\hline
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:bars} visualizes macro-F1 with 3-seed error bars. The
+ordering is stable at the top (E4 $0.788\pm.010$, E6 $0.783\pm.007$)
+while E3's wide spread ($\pm.027$) deserves attention: seed~0 alone
+ranked concat first ($0.790$ vs E4 $0.784$), the mean reverses it ---
+which is why multi-seed ablations matter. Parameters/times range 11.2M
+(E1, single branch) to 22.4--22.6M (dual branch) with mean epoch times
+$66$\,s (E1) and $94$--$146$\,s (dual; E2 depth-only fastest at $94$\,s), totalling $1086$--$2568$\,s per
+experiment across seeds. The runner is resume-safe (skip-if-exists depth,
+\texttt{best.pt}/\texttt{last.pt} checkpoints), Windows-safe with
+spawn-picklable datasets, and validates instance-disjointness before any
+training, so the full 21-run matrix reproduces from a single command.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth,height=4.2cm,keepaspectratio]{figs/fig_results_bar.png}
+\caption{Test macro-F1 with 3-seed std. Gated models are also the most
+stable (E4/E5 $\pm.008$--$.010$ vs E3 $\pm.027$).}
+\label{fig:bars}
+\end{figure}
+
+\section{Result Analysis}
+\label{sec:results}
+\emph{Answers RQ1--RQ3.} RQ1: pseudo-depth helps: E2 ($.726$) $>$ E1
+($.713$), and all fusions reach $.759$--$.788$. RQ2: gated fusion wins on
+the 3-seed mean (E4 $.788$, E5 $.773$ $>$ E3 $.759$), with the seed-0
+reversal reported as a negative result. RQ3: monocular pseudo-depth fully
+recovers the sensor benefit (E4 $.788$ $\approx$ E6 $.783$; E7 $.774$
+$\approx$ E5 $.773$), so the free monocular cue closes the RGB-D sensor
+gap on this benchmark. Stepwise, the ablation attributes $+.013$ to depth
+alone (E2$-$E1), $+.046$ to adding depth (E3$-$E1), $+.029$ to scalar
+gating over concat (E4$-$E3), $+.014$ to channel gating (E5$-$E3), while
+sensor depth adds only $+.024$ over pseudo under concat (E6$-$E3) and
+$+.001$ under gating (E7$-$E5). Qualitatively (Fig.~\ref{fig:samples}),
+gating repairs E1 mistakes (ball$\to$garlic and binder$\to$cap become
+correct) but also loses twice where RGB-only was right, and two hard
+cases fail under every model (ball$\to$garlic, binder$\to$cap/notebook)
+--- matching the modest but significant mean gains.
+
+\emph{Per-class behaviour.} Fig.~\ref{fig:cm} is the true-normalized
+confusion matrix of the best single run (E4 scalar gate). The diagonal
+dominates, with off-diagonal mass concentrated among small, texture-poor
+produce. Hardest classes are mushroom ($0.00$), potato ($0.03$) and pear
+($0.04$), followed by comb ($0.39$), camera ($0.50$) and peach ($0.52$);
+banana, food\_box, glue\_stick, lemon, food\_can and sponge reach $1.00$.
+Full per-class scores are archived alongside the checkpoints.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth,height=5.5cm,keepaspectratio]{figs/fig_confmat.png}
+\caption{Normalized confusion matrix, best single run (E4 scalar gate).
+Strong diagonal; errors cluster on small produce.}
+\label{fig:cm}
+\end{figure}
+
+\emph{Pseudo-depth quality.} On a 394-image test sample (400 drawn, 6
+skipped for too few valid sensor pixels), scale/shift least-squares
+aligned MAE has mean $22.5$\,mm, median $12.5$\,mm (IQR $7$--$20$\,mm, max
+$224$\,mm). Rank correlation centres near $-0.89$ (median; mean $-0.78$):
+ViT-S output is rank-inverted vs sensor depth (relative/inverse-depth
+convention); alignment absorbs scale and shift but RQ5 must respect the
+sign. Sobel edge cosine agreement averages $-0.49$. Fig.~\ref{fig:qual}
+shows the three histograms and Fig.~\ref{fig:overlays} the best/worst
+overlays (RGB / pseudo / sensor with $0=$ missing, excluded from
+metrics): the best case (cell\_phone, MAE $2.7$\,mm) aligns cleanly while
+the worst case (glue\_stick, MAE $224.3$\,mm) coincides with a nearly
+empty sensor mask.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth,height=3.0cm,keepaspectratio]{figs/fig_quality_hist.png}
+\caption{Quality histograms ($n=394$): aligned MAE, rank correlation,
+edge agreement. Negative rank centre reflects inverse-depth convention.}
+\label{fig:qual}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\columnwidth,height=2.4cm,keepaspectratio]{figs/fig_overlay_best.png}\\[2pt]
+\includegraphics[width=0.8\columnwidth,height=2.4cm,keepaspectratio]{figs/fig_overlay_worst.png}
+\caption{Best-MAE (top, cell\_phone $2.7$\,mm) vs worst-MAE (bottom,
+glue\_stick $224.3$\,mm) overlays: RGB / pseudo-depth / sensor. Black
+sensor holes are missing readings, ignored by the metrics.}
+\label{fig:overlays}
+\end{figure}
+
+\emph{Gate vs quality (RQ5).} Correlating learned $\alpha$ against $-$MAE
+($n=394$, seed~0 gates: E4 scalar mean $0.9988\pm0.0010$, E5 channel-mean
+$0.8234\pm0.0124$) gives E4 Pearson $r=-0.107$ ($p=.033$), Spearman
+$\rho=-0.160$ ($p=.0015$); E5 channel-mean $r=-0.116$ ($p=.021$),
+$\rho=-0.228$ ($p<10^{-5}$); see Fig.~\ref{fig:alpha}. The relationship
+is weak but significantly \emph{negative}: $\alpha$ does not behave like
+reliability and is therefore reported as an adaptive fusion weight, per
+the proposal's naming rule. The near-saturated E4 gate (mean
+$0.9988\pm0.0010$) leaves almost no dynamic range to covary with
+quality, while the channel-mean gate varies more ($0.8234\pm0.0124$) and
+shows the stronger (still negative) rank correlation --- further evidence
+against a reliability reading.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\columnwidth,height=3.0cm,keepaspectratio]{figs/fig_alpha.png}
+\caption{Learned $\alpha$ vs pseudo-depth error ($n=394$, better quality
+on the left). No positive slope: the gate is a fusion weight, not a
+reliability score.}
+\label{fig:alpha}
+\end{figure}
+
+\emph{Degraded-RGB robustness (RQ4).} With test RGB blurred (Gaussian
+$r=1,2$) or noised ($\sigma=0.05,0.10$ on $[0,1]$, single seeded RNG
+drawn sequentially) while reusing clean pseudo-depth --- a documented
+limitation isolating fusion robustness, since a fully degraded pipeline
+would re-run depth inference --- macro-F1 clean $\to$ noise
+$\sigma{=}0.10$ falls $.713\to.192$ ($-.52$) for E1 but only $.788\to.537$
+($-.25$) for E4 and $.759\to.494$ for E3; E5 degrades most among fusions
+($.773\to.320$); sensor models track pseudo (E6 $.783\to.511$, E7
+$.774\to.435$). E2 is flat ($.726$ at every level): it never sees RGB, a
+useful harness sanity check. E5's sharp fall suggests the fine-grained
+gate overfits to clean-RGB feature conjunctions: under noise its
+per-channel weights misfire, whereas the scalar gate and concat degrade
+more gracefully. Table~\ref{tab:robust} condenses the
+means and Fig.~\ref{fig:robust} plots all levels: the RGB-only curve
+collapses while every depth-assisted curve degrades gracefully.
+
+\begin{table}[H]
+\caption{Mean macro-F1 under RGB degradation (means over seeds).}
+\label{tab:robust}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\hline
+ & clean & blur1 & blur2 & n.05 & n.10 \\
+\hline
+E1 & .713 & .411 & .225 & .498 & .192 \\
+E3 & .759 & .621 & .522 & .614 & .494 \\
+E4 & .788 & .634 & .522 & .687 & .537 \\
+E5 & .773 & .646 & .509 & .576 & .320 \\
+E6 & .783 & .697 & .575 & .669 & .511 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\columnwidth,height=3.6cm,keepaspectratio]{figs/fig_robust.png}
+\caption{macro-F1 under RGB degradation (means over seeds).
+Depth-assisted models degrade gracefully; RGB-only collapses. E2 flat at
+$.726$ (not plotted for clarity in text discussion).}
+\label{fig:robust}
+\end{figure}
+
+\emph{Limitations and closing.} Single trial with three seeds (no
+cross-trial variance); ViT-S rather than ViT-L pseudo-depth; quality
+sample $394/7033$; epochs capped at 10 with patience 3 under a single-GPU
+time budget; robustness reuses clean pseudo-depth; E1 train-time logging
+was lost to a resume artifact (weights unaffected). Honouring the
+no-test-tuning and negative-results rules, we conclude: free monocular
+pseudo-depth adds a significant $+6$ macro-F1 points ($p=.019$), matches
+the sensor-depth benefit, cushions degraded RGB, but its gate must be
+described as fusion weighting, not reliability.
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+\end{document}

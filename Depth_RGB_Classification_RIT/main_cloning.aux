@@ -1,0 +1,56 @@
+\relax 
+\citation{yang2024depth}
+\citation{lai2011large}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\newlabel{sec:intro}{{I}{1}{}{section.1}{}}
+\citation{he2016deep}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Training samples (deterministic view). Depth is never augmented.}}{2}{}\protected@file@percent }
+\newlabel{fig:montage}{{1}{2}{}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Trial-1 split (instance-disjoint, leakage-checked).}}{2}{}\protected@file@percent }
+\newlabel{tab:splits}{{I}{2}{}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Proposed Method}{2}{}\protected@file@percent }
+\newlabel{sec:method}{{II}{2}{}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Dataset and instance-disjoint splits}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Overall workflow (Steps 1--7)}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Offline pseudo-depth generation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Dual-branch gated fusion and gate formulation}{2}{}\protected@file@percent }
+\newlabel{eq:scalar}{{1}{2}{}{equation.1}{}}
+\newlabel{eq:channel}{{2}{2}{}{equation.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}Ablation plan and qualitative samples}{2}{}\protected@file@percent }
+\citation{loshchilov2019decoupled}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Dual-branch gated fusion. E1 uses the RGB branch only, E2 the depth branch only, E3/E6 concatenate instead of gating. Dashed path is sensor depth (E6/E7). The depth network itself is frozen; only encoders, gate and classifier train.}}{3}{}\protected@file@percent }
+\newlabel{fig:arch}{{2}{3}{}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces E1--E7 ablation plan.}}{3}{}\protected@file@percent }
+\newlabel{tab:exps}{{II}{3}{}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Qualitative inputs and seed-0 predictions for the best model (E4 scalar gate) on eight fixed test images: RGB (left half of each panel) with the pseudo-depth map actually fed to the network (right half). Titles give true $\to $ predicted with correctness; cases span depth-assisted fixes, agreements, honest failures and gating losses.}}{3}{}\protected@file@percent }
+\newlabel{fig:samples}{{3}{3}{}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Performance Evaluation}{3}{}\protected@file@percent }
+\newlabel{sec:eval}{{III}{3}{}{section.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Test results, mean$\pm $std over 3 seeds (P/R/F1/W-F1 are macro, macro, macro and support-weighted).}}{3}{}\protected@file@percent }
+\newlabel{tab:main}{{III}{3}{}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Seed-paired macro-F1 gain vs E1 ($n=3$).}}{3}{}\protected@file@percent }
+\newlabel{tab:paired}{{IV}{3}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Test macro-F1 with 3-seed std. Gated models are also the most stable (E4/E5 $\pm .008$--$.010$ vs E3 $\pm .027$).}}{4}{}\protected@file@percent }
+\newlabel{fig:bars}{{4}{4}{}{figure.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Result Analysis}{4}{}\protected@file@percent }
+\newlabel{sec:results}{{IV}{4}{}{section.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Normalized confusion matrix, best single run (E4 scalar gate). Strong diagonal; errors cluster on small produce.}}{4}{}\protected@file@percent }
+\newlabel{fig:cm}{{5}{4}{}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Quality histograms ($n=394$): aligned MAE, rank correlation, edge agreement. Negative rank centre reflects inverse-depth convention.}}{4}{}\protected@file@percent }
+\newlabel{fig:qual}{{6}{4}{}{figure.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Best-MAE (top, cell\_phone $2.7$\,mm) vs worst-MAE (bottom, glue\_stick $224.3$\,mm) overlays: RGB / pseudo-depth / sensor. Black sensor holes are missing readings, ignored by the metrics.}}{4}{}\protected@file@percent }
+\newlabel{fig:overlays}{{7}{4}{}{figure.7}{}}
+\bibstyle{IEEEtran}
+\bibdata{reference}
+\bibcite{yang2024depth}{1}
+\bibcite{lai2011large}{2}
+\bibcite{he2016deep}{3}
+\bibcite{loshchilov2019decoupled}{4}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Learned $\alpha $ vs pseudo-depth error ($n=394$, better quality on the left). No positive slope: the gate is a fusion weight, not a reliability score.}}{5}{}\protected@file@percent }
+\newlabel{fig:alpha}{{8}{5}{}{figure.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Mean macro-F1 under RGB degradation (means over seeds).}}{5}{}\protected@file@percent }
+\newlabel{tab:robust}{{V}{5}{}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces macro-F1 under RGB degradation (means over seeds). Depth-assisted models degrade gracefully; RGB-only collapses. E2 flat at $.726$ (not plotted for clarity in text discussion).}}{5}{}\protected@file@percent }
+\newlabel{fig:robust}{{9}{5}{}{figure.9}{}}
+\@writefile{toc}{\contentsline {section}{References}{5}{}\protected@file@percent }
+\gdef \@abspage@last{5}
