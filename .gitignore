@@ -4,3 +4,23 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# --- Depth-Assisted runner: regenerable bulk (UW dataset, weights, depth maps, ckpts) ---
+# Small report artifacts (metrics/*.csv|*.png, splits/, manifest.csv) stay tracked.
+run-local/data/
+run-local/_downloads/
+run-local/_models/
+run-local/pseudo-depth-*/
+run-local/checkpoints/
+# Camera-training downloads and generated image/feature data.
+run-local/camera-*/source/
+run-local/camera-*/images/
+run-local/camera-*/localized/
+run-local/camera-*/pseudo-depth/
+run-local/camera-*/metadata/
+run-local/camera-*/embeddings.npz
+run-local/*.log
+run-local/*.log.err
+# large result bundles + torch weights anywhere (belt and braces)
+*.zip
+*.pt
