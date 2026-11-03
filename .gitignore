@@ -24,3 +24,6 @@ run-local/*.log.err
 # large result bundles + torch weights anywhere (belt and braces)
 *.zip
 *.pt
+
+# --- Paper source folder kept local (LaTeX build artifacts) ---
+Depth_RGB_Classification_RIT/
