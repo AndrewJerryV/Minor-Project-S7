@@ -27,3 +27,9 @@ run-local/*.log.err
 
 # --- Paper source folder kept local (LaTeX build artifacts) ---
 Depth_RGB_Classification_RIT/
+
+# --- Deployable model weights are committed via Git LFS ---
+!yolov8x-worldv2.pt
+!run-local/_models/
+!run-local/_models/*.pth
+!run-local/camera_calibration.pt
