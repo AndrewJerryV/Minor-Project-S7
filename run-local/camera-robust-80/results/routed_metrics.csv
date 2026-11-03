@@ -1,3 +1,0 @@
-model,n,linear_probe_routes,zero_shot_routes,accuracy,macro_f1
-rgb_only,72,0,72,0.8611111111111112,0.8570565183608663
-rgb_depth,72,0,72,0.8611111111111112,0.8570565183608663
